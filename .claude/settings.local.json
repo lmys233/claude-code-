@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Administrator/.claude/**)",
+      "Bash(python -c \"from claude_code_skill.mcp_server import SkillServer; print\\(''mcp_server ok''\\)\")",
+      "Bash(python -c \":*)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "agent-swarm"
+  ]
+}

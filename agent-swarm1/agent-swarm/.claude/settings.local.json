@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m py_compile claude_code_skill/mcp_server.py)",
+      "Bash(cd:*)",
+      "Bash(python -m py_compile plan_executor/__init__.py plan_executor/engine.py plan_executor/registry.py plan_executor/dep_queue.py plan_executor/retry_queue.py plan_executor/dependency_analyzer.py plan_executor/scheduler.py)"
+    ]
+  }
+}

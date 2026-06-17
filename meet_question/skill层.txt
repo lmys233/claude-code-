@@ -1,0 +1,21 @@
+原因已经基本定位了，不是你网关/集群本身的问题，而是 skill 这一层有两个故障叠在一起。
+
+第一，C:\Users\Administrator\.claude\skills\agent-swarm\skill.py 之前虽然能启动，但返回的不是标准 MCP/JSON-RPC 包装，缺少 Claude Code 更稳定识别所需的 jsonrpc、id、result 结构。这样很容易出现“skill 被识别成一份说明文档，只读 SKILL.md，不把它当真正工具来调用”的现象。
+第二，修完握手后我继续验证时，又抓到一个 Windows 专属问题：get_markdown_report 返回里带了 ✅/🔄/⏳ 这些字符，skill 进程往控制台输出时走了默认 gbk 编码，直接崩掉。这个也会让 Claude Code 看到一个不稳定的 skill，于是表现得像“只会返回 skill.md”。
+
+我已经做的修复只有这两处： claude_code_skill/mcp_server.py
+
+改成标准 JSON-RPC/MCP 响应格式
+兼容 arguments / parameters
+在 Windows 下把 stdout/stderr 切到 utf-8
+C:\Users\Administrator\.claude\skills\agent-swarm\skill.py
+
+改成薄包装，直接转到仓库里的 claude_code_skill.mcp_server
+避免用户目录和仓库里维护两套不同 MCP 实现
+我已经本地验证过三步都通了：
+
+initialize
+tools/list
+tools/call 到 get_cluster_status
+tools/call 到 get_markdown_report
+现在它已经不再是“只能读 markdown”，而是能真正返回 MCP 工具结果。
